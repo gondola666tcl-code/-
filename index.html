@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>异常通知设置</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      font-size: 13px;
+      color: #333;
+      background: #f5f6fa;
+      padding: 20px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #303133;
+      border-left: 3px solid #4c88ff;
+      padding-left: 10px;
+    }
+
+    .main-container {
+      background: #fff;
+      border: 1px solid #e4e7ed;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .form-select {
+      width: 100%;
+      height: 32px;
+      padding: 0 28px 0 10px;
+      border: 1px solid #dcdfe6;
+      border-radius: 4px;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23909399' d='M6 8L1 3h10z'/%3E%3C/svg%3E") no-repeat calc(100% - 8px) center;
+      appearance: none;
+      -webkit-appearance: none;
+      font-size: 13px;
+      color: #606266;
+      cursor: pointer;
+      transition: border-color .2s;
+      outline: none;
+    }
+    .form-select:hover { border-color: #c0c4cc; }
+    .form-select:focus { border-color: #409eff; }
+    .form-select option:disabled { color: #c0c4cc; }
+
+    .tag-input-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      min-height: 32px;
+      padding: 3px 28px 3px 6px;
+      border: 1px solid #dcdfe6;
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+      position: relative;
+      transition: border-color .2s;
+    }
+    .tag-input-wrap:hover { border-color: #c0c4cc; }
+    .tag-input-wrap.active { border-color: #409eff; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #ecf5ff;
+      color: #409eff;
+      border: 1px solid #d9ecff;
+      border-radius: 3px;
+      padding: 1px 6px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .tag-close {
+      cursor: pointer;
+      font-size: 11px;
+      color: #909399;
+      margin-left: 2px;
+      line-height: 1;
+    }
+    .tag-close:hover { color: #f56c6c; }
+
+    .tag-more {
+      background: #f4f4f5;
+      color: #909399;
+      border: 1px solid #e9e9eb;
+      border-radius: 3px;
+      padding: 1px 6px;
+      font-size: 12px;
+      cursor: default;
+    }
+
+    .tag-input-wrap .arrow-icon {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #c0c4cc;
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    .tag-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #e4e7ed;
+      border-radius: 4px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.1);
+      z-index: 100;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .tag-dropdown.show { display: block; }
+
+    .tag-dropdown-item {
+      padding: 8px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      font-size: 13px;
+      color: #606266;
+      transition: background .15s;
+    }
+    .tag-dropdown-item:hover { background: #f5f7fa; }
+    .tag-dropdown-item.selected { color: #409eff; font-weight: 500; }
+    .tag-dropdown-item .check-icon {
+      font-size: 14px;
+      color: #409eff;
+      visibility: hidden;
+      margin-left: auto;
+    }
+    .tag-dropdown-item.selected .check-icon { visibility: visible; }
+
+    .tag-input-relative {
+      position: relative;
+      width: 100%;
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      padding: 0;
+      color: #409eff;
+      transition: opacity .15s;
+    }
+    .btn-link:hover { opacity: .75; }
+
+    .field-name-text {
+      display: block;
+      width: 100%;
+      height: 32px;
+      line-height: 32px;
+      padding: 0 10px;
+      border: 1px solid #dcdfe6;
+      border-radius: 4px;
+      background: #f5f7fa;
+      color: #606266;
+      font-size: 13px;
+      cursor: default;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .footer {
+      padding: 12px 16px;
+      border-top: 1px solid #e4e7ed;
+    }
+    .btn-add-group {
+      background: none;
+      border: none;
+      color: #409eff;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-add-group:hover { opacity: .75; }
+
+    .empty-tip {
+      padding: 24px;
+      text-align: center;
+      color: #909399;
+      font-size: 13px;
+    }
+
+    .group-block {
+      display: flex;
+      border-bottom: 1px solid #e4e7ed;
+    }
+    .group-block:last-child { border-bottom: none; }
+
+    .group-left {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      border-right: 1px solid #e4e7ed;
+      background: #fafafa;
+      font-weight: 600;
+      color: #606266;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .group-right { flex: 1; min-width: 0; }
+
+    .section-block { display: flex; }
+
+    .section-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 80px;
+      border-right: 1px solid #e4e7ed;
+      background: #fafafa;
+      font-size: 12px;
+      color: #606266;
+      flex-shrink: 0;
+      padding: 8px 4px;
+      gap: 2px;
+    }
+
+    .section-right { flex: 1; min-width: 0; }
+
+    .data-row {
+      display: grid;
+      grid-template-columns: 1fr 110px 1fr 100px;
+      min-height: 44px;
+      border-bottom: 1px solid #f0f2f5;
+    }
+    .data-row:last-child { border-bottom: none; }
+
+    .data-cell {
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      border-right: 1px solid #e4e7ed;
+    }
+    .data-cell:last-child { border-right: none; }
+
+    .cond-action-divider { border-top: 1px solid #e4e7ed; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #c0c4cc; border-radius: 3px; }
+
+    /* 弹窗遮罩 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.45);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 6px;
+      width: 520px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.18);
+      overflow: hidden;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 20px 13px;
+    }
+    .modal-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+    .modal-close {
+      cursor: pointer;
+      color: #aaa;
+      font-size: 18px;
+      line-height: 1;
+      padding: 2px 4px;
+      border: none;
+      background: none;
+    }
+    .modal-close:hover { color: #666; }
+    .modal-body {
+      padding: 10px 20px 20px;
+    }
+    .modal-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid #dcdfe6;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #303133;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .modal-input:focus { border-color: #409eff; }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 12px 20px;
+    }
+    .btn-cancel {
+      padding: 7px 20px;
+      border: 1px solid #dcdfe6;
+      border-radius: 4px;
+      background: #fff;
+      color: #606266;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-cancel:hover { background: #f5f7fa; }
+    .btn-confirm {
+      padding: 7px 20px;
+      border: none;
+      border-radius: 4px;
+      background: #409eff;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-confirm:hover { background: #66b1ff; }
+  </style>
+</head>
+<body>
+
+<div class="page-header">异常通知设置</div>
+
+<div class="main-container" id="mainContainer">
+  <!-- 表头 -->
+  <div style="display:flex; background:#f5f7fa; border-bottom:1px solid #e4e7ed;">
+    <div style="width:60px; padding:10px 12px; font-weight:600; color:#606266; border-right:1px solid #e4e7ed; font-size:13px; flex-shrink:0;">分组</div>
+    <div style="width:80px; padding:10px 12px; font-weight:600; color:#606266; border-right:1px solid #e4e7ed; font-size:13px; flex-shrink:0;">关系</div>
+    <div style="flex:1; padding:10px 12px; font-weight:600; color:#606266; border-right:1px solid #e4e7ed; font-size:13px;"><span style="color:#f56c6c;">*</span> 条件名称</div>
+    <div style="width:110px; padding:10px 12px; font-weight:600; color:#606266; border-right:1px solid #e4e7ed; font-size:13px; flex-shrink:0;"><span style="color:#f56c6c;">*</span> 比较符</div>
+    <div style="flex:1; padding:10px 12px; font-weight:600; color:#606266; border-right:1px solid #e4e7ed; font-size:13px;"><span style="color:#f56c6c;">*</span> 值</div>
+    <div style="width:100px; padding:10px 12px; font-weight:600; color:#606266; font-size:13px; flex-shrink:0;">操作</div>
+  </div>
+
+  <!-- 组列表 -->
+  <div id="groupList"></div>
+
+  <!-- 底部 -->
+  <div class="footer">
+    <button class="btn-add-group" onclick="addGroup()">
+      <span style="font-size:16px; line-height:1;">+</span> 添加组
+    </button>
+  </div>
+</div>
+
+<!-- 跟进对象选择弹窗 -->
+<div class="modal-overlay" id="followModalOverlay" onclick="if(event.target===this)closeFollowModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">跟进对象</span>
+      <button class="modal-close" onclick="closeFollowModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input
+        id="followModalInput"
+        class="modal-input"
+        type="text"
+        placeholder="请输入跟进对象，多个用逗号分隔"
+        onkeydown="onFollowModalKeydown(event)"
+      />
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeFollowModal()">取消</button>
+      <button class="btn-confirm" onclick="confirmFollowModal()">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================
+// 数据模型
+// =====================
+let groupIdCounter = 1;
+let rowIdCounter = 100;
+
+// 条件名称选项（不含跟进对象，它是动作字段）
+const conditionOptions = [
+  '目的中心', '派送方', '系统来源', '操作方式', '监控节点', '操作组织'
+];
+
+// 发送规则选项（仅飞书日报）
+const sendRuleOptions = ['飞书日报'];
+
+// 条件名称对应的值选项
+const conditionValueMap = {
+  '目的中心': ['北京中心', '上海中心', '广州中心', '深圳中心', '成都中心', '杭州中心', '武汉中心'],
+  '派送方':   ['顺丰', '圆通', '中通', '韵达', '申通', '百世', '极兔'],
+  '系统来源': ['RMMS', 'WMS', 'TMS', 'OMS', 'ERP'],
+  '操作方式': ['自动', '手动', '批量'],
+  '监控节点': ['站点签出', '站点签收', '中转签出', '中转签收', '发货', '揽收'],
+  '操作组织': ['运营部', '客服部', '仓储部', '运输部', '质检部']
+};
+
+// 全局状态
+let groups = [];
+let activeDropdown = null;
+
+// 跟进对象弹窗状态
+let followModalGid = null;
+let followModalRid = null;
+let followModalType = null;
+
+// =====================
+// 初始化（空状态）
+// =====================
+function init() {
+  renderAll();
+}
+
+function createGroupData(name) {
+  return {
+    id: groupIdCounter++,
+    name: name,
+    conditions: [],
+    actions: [
+      { id: rowIdCounter++, fieldName: '发送规则', comparator: '等于', value: [] },
+      { id: rowIdCounter++, fieldName: '跟进对象', comparator: '等于', value: [] }
+    ]
+  };
+}
+
+function createCondRow(condName, values) {
+  return {
+    id: rowIdCounter++,
+    conditionName: condName || '',
+    comparator: '等于',
+    value: values || []
+  };
+}
+
+// =====================
+// 渲染
+// =====================
+function renderAll() {
+  const gl = document.getElementById('groupList');
+  if (groups.length === 0) {
+    gl.innerHTML = '<div class="empty-tip">暂无通知规则，点击下方"添加组"新增</div>';
+    return;
+  }
+  gl.innerHTML = groups.map(renderGroup).join('');
+}
+
+function renderGroup(g) {
+  const usedCondNames = g.conditions.map(r => r.conditionName).filter(Boolean);
+  const condRows = g.conditions.map((r, idx) => renderCondRow(g, r, idx, usedCondNames)).join('');
+  const actRows = g.actions.map((r, idx) => renderActRow(g, r, idx)).join('');
+
+  return `
+  <div class="group-block" data-gid="${g.id}">
+    <div class="group-left"><span>${escHtml(g.name)}</span></div>
+    <div class="group-right">
+      <!-- 条件区 -->
+      <div class="section-block">
+        <div class="section-left">
+          <span>条件</span>
+          <span style="color:#999;">（且）</span>
+        </div>
+        <div class="section-right" id="condSection_${g.id}">
+          ${condRows || '<div style="padding:10px 12px; color:#aaa; font-size:12px;">暂无条件</div>'}
+        </div>
+      </div>
+      <div class="cond-action-divider"></div>
+      <!-- 动作区 -->
+      <div class="section-block">
+        <div class="section-left">
+          <span>动作</span>
+          <span style="color:#999;">（且）</span>
+        </div>
+        <div class="section-right" id="actSection_${g.id}">
+          ${actRows}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderCondRow(g, r, idx, usedCondNames) {
+  // 已被其他行使用的选项禁用
+  const condOptions = conditionOptions.map(o => {
+    const isCurrent = r.conditionName === o;
+    const disabledByOther = !isCurrent && usedCondNames.includes(o);
+    return `<option value="${escHtml(o)}" ${isCurrent ? 'selected' : ''} ${disabledByOther ? 'disabled' : ''}>${escHtml(o)}</option>`;
+  }).join('');
+
+  const tagsHtml = renderTags(r.value, 2);
+  const valOpts = conditionValueMap[r.conditionName] || [];
+
+  const valueCell = `
+    <div class="tag-input-relative">
+      <div class="tag-input-wrap" id="tagWrap_${r.id}" onclick="toggleDropdown('cond','${g.id}','${r.id}',event)">
+        ${tagsHtml}
+        <span class="arrow-icon">▾</span>
+      </div>
+      <div class="tag-dropdown" id="tagDrop_${r.id}">
+        ${renderDropdownItems(valOpts, r.value, g.id, r.id, 'cond')}
+      </div>
+    </div>`;
+
+  return `
+  <div class="data-row" data-rid="${r.id}">
+    <div class="data-cell">
+      <select class="form-select" onchange="onCondNameChange(${g.id},${r.id},this.value)">
+        <option value="">请选择</option>
+        ${condOptions}
+      </select>
+    </div>
+    <div class="data-cell" style="width:110px; flex-shrink:0;">
+      <select class="form-select" style="width:90px;" onchange="onCondComparatorChange(${g.id},${r.id},this.value)">
+        <option value="等于" ${r.comparator==='等于'?'selected':''}>等于</option>
+        <option value="不等于" ${r.comparator==='不等于'?'selected':''}>不等于</option>
+      </select>
+    </div>
+    <div class="data-cell" style="position:relative;">
+      ${valueCell}
+    </div>
+    <div class="data-cell" style="gap:8px; justify-content:flex-start;">
+      <button class="btn-link" onclick="addCondRow(${g.id}, ${r.id})">新增</button>
+      <span style="color:#dcdfe6;">|</span>
+      <button class="btn-link" onclick="deleteCondRow(${g.id}, ${r.id})">删除</button>
+    </div>
+  </div>`;
+}
+
+function renderActRow(g, r, idx) {
+  const isFollow = r.fieldName === '跟进对象';
+  const tagsHtml = renderTags(r.value, 2);
+
+  let valueCell;
+  if (isFollow) {
+    // 跟进对象：点击弹窗
+    valueCell = `
+      <div class="tag-input-wrap" id="tagWrap_${r.id}" onclick="openFollowModal('action','${g.id}','${r.id}',event)">
+        ${tagsHtml}
+        <span class="arrow-icon">▾</span>
+      </div>`;
+  } else {
+    // 发送规则：内联下拉
+    valueCell = `
+      <div class="tag-input-relative">
+        <div class="tag-input-wrap" id="tagWrap_${r.id}" onclick="toggleDropdown('act','${g.id}','${r.id}',event)">
+          ${tagsHtml}
+          <span class="arrow-icon">▾</span>
+        </div>
+        <div class="tag-dropdown" id="tagDrop_${r.id}">
+          ${renderDropdownItems(sendRuleOptions, r.value, g.id, r.id, 'act')}
+        </div>
+      </div>`;
+  }
+
+  return `
+  <div class="data-row" data-rid="${r.id}">
+    <div class="data-cell">
+      <span class="field-name-text">${escHtml(r.fieldName)}</span>
+    </div>
+    <div class="data-cell" style="width:110px; flex-shrink:0;">
+      <select class="form-select" style="width:90px;">
+        <option value="等于" selected>等于</option>
+      </select>
+    </div>
+    <div class="data-cell" style="position:relative;">
+      ${valueCell}
+    </div>
+    <div class="data-cell" style="gap:8px; justify-content:flex-start; visibility:hidden;">
+      <button class="btn-link">新增</button>
+      <span style="color:#dcdfe6;">|</span>
+      <button class="btn-link">删除</button>
+    </div>
+  </div>`;
+}
+
+function renderTags(values, maxShow) {
+  if (!values || values.length === 0) return '';
+  const shown = values.slice(0, maxShow);
+  const more = values.length - maxShow;
+  let html = shown.map(v => `<span class="tag">${escHtml(v)}<span class="tag-close" onclick="removeTag(event,'${escHtml(v)}')">×</span></span>`).join('');
+  if (more > 0) html += `<span class="tag-more">+${more}</span>`;
+  return html;
+}
+
+function renderDropdownItems(opts, selected, gid, rid, type) {
+  if (!opts || opts.length === 0) {
+    return '<div style="padding:8px 12px; color:#aaa; font-size:12px;">请先选择条件名称</div>';
+  }
+  return opts.map(o => {
+    const sel = selected.includes(o);
+    return `<div class="tag-dropdown-item ${sel ? 'selected' : ''}" onclick="toggleTag('${type}','${gid}','${rid}','${escHtml(o)}',event)">
+      ${escHtml(o)}
+      <span class="check-icon">✓</span>
+    </div>`;
+  }).join('');
+}
+
+// =====================
+// 事件处理
+// =====================
+function addGroup() {
+  const name = '组' + (groups.length + 1);
+  const g = createGroupData(name);
+  g.conditions.push(createCondRow('', []));
+  groups.push(g);
+  renderAll();
+}
+
+function addCondRow(gid, afterRid) {
+  const g = groups.find(x => x.id === gid);
+  if (!g) return;
+  const idx = g.conditions.findIndex(r => r.id === afterRid);
+  g.conditions.splice(idx + 1, 0, createCondRow('', []));
+  renderAll();
+}
+
+function deleteCondRow(gid, rid) {
+  const g = groups.find(x => x.id === gid);
+  if (!g) return;
+  if (g.conditions.length <= 1) {
+    groups = groups.filter(x => x.id !== gid);
+  } else {
+    g.conditions = g.conditions.filter(r => r.id !== rid);
+  }
+  renderAll();
+}
+
+function onCondNameChange(gid, rid, val) {
+  const g = groups.find(x => x.id === gid);
+  if (!g) return;
+  const r = g.conditions.find(x => x.id === rid);
+  if (!r) return;
+  r.conditionName = val;
+  r.value = [];
+  renderAll();
+}
+
+function onCondComparatorChange(gid, rid, val) {
+  const g = groups.find(x => x.id === gid);
+  if (!g) return;
+  const r = g.conditions.find(x => x.id === rid);
+  if (!r) return;
+  r.comparator = val;
+}
+
+// =====================
+// 内联下拉多选
+// =====================
+function toggleDropdown(type, gid, rid, e) {
+  e.stopPropagation();
+  const dropId = 'tagDrop_' + rid;
+  const drop = document.getElementById(dropId);
+  const wrap = document.getElementById('tagWrap_' + rid);
+  if (!drop) return;
+
+  // 关闭其他
+  if (activeDropdown && activeDropdown !== dropId) {
+    const prev = document.getElementById(activeDropdown);
+    if (prev) prev.classList.remove('show');
+    const prid = activeDropdown.replace('tagDrop_', '');
+    const pw = document.getElementById('tagWrap_' + prid);
+    if (pw) pw.classList.remove('active');
+  }
+
+  const isOpen = drop.classList.contains('show');
+  if (isOpen) {
+    drop.classList.remove('show');
+    wrap.classList.remove('active');
+    activeDropdown = null;
+  } else {
+    drop.classList.add('show');
+    wrap.classList.add('active');
+    activeDropdown = dropId;
+  }
+}
+
+function toggleTag(type, gid, rid, val, e) {
+  e.stopPropagation();
+  const g = groups.find(x => String(x.id) === String(gid));
+  if (!g) return;
+
+  let row;
+  if (type === 'cond') {
+    row = g.conditions.find(x => String(x.id) === String(rid));
+  } else {
+    row = g.actions.find(x => String(x.id) === String(rid));
+  }
+  if (!row) return;
+
+  const arr = row.value;
+  if (arr.includes(val)) arr.splice(arr.indexOf(val), 1);
+  else arr.push(val);
+
+  // 局部刷新标签区
+  const wrap = document.getElementById('tagWrap_' + rid);
+  if (wrap) {
+    wrap.innerHTML = renderTags(arr, 2) + '<span class="arrow-icon">▾</span>';
+    wrap.onclick = function(ev) { toggleDropdown(type, gid, rid, ev); };
+  }
+  // 刷新下拉选中态
+  const drop = document.getElementById('tagDrop_' + rid);
+  if (drop) {
+    drop.querySelectorAll('.tag-dropdown-item').forEach(item => {
+      const itemVal = item.childNodes[0].textContent.trim();
+      item.classList.toggle('selected', arr.includes(itemVal));
+      const icon = item.querySelector('.check-icon');
+      if (icon) icon.style.visibility = arr.includes(itemVal) ? 'visible' : 'hidden';
+    });
+  }
+}
+
+function removeTag(e, val) {
+  e.stopPropagation();
+  const wrap = e.target.closest('.tag-input-wrap');
+  if (!wrap) return;
+  const rid = wrap.id.replace('tagWrap_', '');
+  for (const g of groups) {
+    for (const r of [...g.conditions, ...g.actions]) {
+      if (String(r.id) === String(rid)) {
+        r.value = r.value.filter(v => v !== val);
+        renderAll();
+        return;
+      }
+    }
+  }
+}
+
+// 点击空白关闭下拉
+document.addEventListener('click', function() {
+  if (activeDropdown) {
+    const drop = document.getElementById(activeDropdown);
+    if (drop) drop.classList.remove('show');
+    const rid = activeDropdown.replace('tagDrop_', '');
+    const wrap = document.getElementById('tagWrap_' + rid);
+    if (wrap) wrap.classList.remove('active');
+    activeDropdown = null;
+  }
+});
+
+// =====================
+// 跟进对象弹窗
+// =====================
+function openFollowModal(type, gid, rid, e) {
+  if (e) e.stopPropagation();
+  followModalType = type;
+  followModalGid = String(gid);
+  followModalRid = String(rid);
+
+  const g = groups.find(x => String(x.id) === String(gid));
+  let currentVal = [];
+  if (g) {
+    const arr = type === 'action'
+      ? g.actions.find(x => String(x.id) === String(rid))
+      : g.conditions.find(x => String(x.id) === String(rid));
+    if (arr) currentVal = arr.value || [];
+  }
+
+  const overlay = document.getElementById('followModalOverlay');
+  const input = document.getElementById('followModalInput');
+  input.value = currentVal.join('，');
+  overlay.classList.add('show');
+  setTimeout(() => input.focus(), 50);
+}
+
+function closeFollowModal() {
+  document.getElementById('followModalOverlay').classList.remove('show');
+  followModalGid = null;
+  followModalRid = null;
+  followModalType = null;
+}
+
+function confirmFollowModal() {
+  const raw = document.getElementById('followModalInput').value;
+  const vals = raw.split(/[，,\s\n]+/).map(s => s.trim()).filter(Boolean);
+
+  const g = groups.find(x => String(x.id) === followModalGid);
+  if (g) {
+    const row = followModalType === 'action'
+      ? g.actions.find(x => String(x.id) === followModalRid)
+      : g.conditions.find(x => String(x.id) === followModalRid);
+    if (row) row.value = vals;
+  }
+  closeFollowModal();
+  renderAll();
+}
+
+function onFollowModalKeydown(e) {
+  if (e.key === 'Escape') closeFollowModal();
+}
+
+// =====================
+// 工具函数
+// =====================
+function escHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// 启动
+init();
+</script>
+</body>
+</html>
